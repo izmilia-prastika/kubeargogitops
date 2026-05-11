@@ -1,0 +1,16 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: simple-nginx
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://kubernetes.default.svc  # ini hanya contoh, sebenarnya Anda bisa gunakan direktori lokal
+    targetRevision: HEAD
+    path: ./  # tidak relevan, karena kita akan gunakan direktori
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated: {}

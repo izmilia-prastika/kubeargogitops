@@ -1,0 +1,98 @@
+# ConfigMap untuk Nginx
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-index-cm
+data:
+  index.html: |
+    Ini tampilan dari NGINX dan nama saya [Izmilia Prastika]
+
+---
+# ConfigMap untuk HTTPD
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: httpd-index-cm
+data:
+  index.html: |
+    Ini tampilan dari HTTPD dan nama saya [Izmilia Prastika]
+
+---
+# Deployment Nginx
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simple-nginx
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:stable
+        volumeMounts:
+        - name: html
+          mountPath: /usr/share/nginx/html
+      volumes:
+      - name: html
+        configMap:
+          name: nginx-index-cm
+
+---
+# Deployment HTTPD
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simple-httpd
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: httpd
+  template:
+    metadata:
+      labels:
+        app: httpd
+    spec:
+      containers:
+      - name: httpd
+        image: httpd:latest
+        volumeMounts:
+        - name: html
+          mountPath: /usr/local/apache2/htdocs
+      volumes:
+      - name: html
+        configMap:
+          name: httpd-index-cm
+
+---
+# Service Nginx (ClusterIP, nanti di-port-forward)
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-svc
+spec:
+  selector:
+    app: nginx
+  ports:
+    - port: 80
+      targetPort: 80
+
+---
+# Service HTTPD (ClusterIP)
+apiVersion: v1
+kind: Service
+metadata:
+  name: httpd-svc
+spec:
+  selector:
+    app: httpd
+  ports:
+    - port: 80
+      targetPort: 80
